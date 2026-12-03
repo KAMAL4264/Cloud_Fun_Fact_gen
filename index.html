@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloud Fun Facts</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      padding: 40px;
+      max-width: 600px;
+      width: 100%;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      font-size: 1.1rem;
+      color: #718096;
+      margin-bottom: 30px;
+    }
+
+    .fact-box {
+      background: #f7fafc;
+      border-radius: 15px;
+      padding: 30px;
+      margin: 30px 0;
+      min-height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fact-text {
+      font-size: 1.2rem;
+      line-height: 1.6;
+      color: #2d3748;
+    }
+
+    .loading {
+      color: #667eea;
+      font-style: italic;
+    }
+
+    .error {
+      color: #c53030;
+      background: #fed7d7;
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    .generate-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .generate-btn:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .tech-info {
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.9rem;
+      color: #718096;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 30px 20px;
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <h1>HEre</h1>
+    <p class="subtitle">Discover amazing facts about cloud computing!</p>
+
+    <div class="fact-box">
+      <p class="fact-text" id="factText">
+        Click the button below to get a fun cloud fact!
+      </p>
+    </div>
+
+    <button class="generate-btn" id="generateBtn" type="button" onclick="getFact()">
+      Generate Fun Fact
+    </button>
+
+    <div class="tech-info">
+      Powered by AWS Lambda + API Gateway + DynamoDB
+    </div>
+  </main>
+
+  <script>
+    const API_URL =
+      'https://2eatby8y74.execute-api.ap-south-2.amazonaws.com/funfact';
+
+    async function getFact() {
+      const button = document.getElementById('generateBtn');
+      const factText = document.getElementById('factText');
+
+      button.disabled = true;
+      button.textContent = 'Loading...';
+      factText.textContent = 'Getting your fact...';
+      factText.className = 'fact-text loading';
+
+      try {
+        const response = await fetch(`${API_URL}?t=${Date.now()}`, {
+          cache: 'no-store'
+        });
+
+        if (!response.ok) {
+          throw new Error(`API returned HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (!data.fact) {
+          throw new Error('The API response did not contain a fact.');
+        }
+
+        factText.textContent = data.fact;
+        factText.className = 'fact-text';
+        button.textContent = 'Generate Another Fact';
+      } catch (error) {
+        console.error('Could not fetch fact:', error);
+        factText.textContent = 'Could not fetch a fact. Please try again.';
+        factText.className = 'fact-text error';
+        button.textContent = 'Try Again';
+      } finally {
+        button.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
